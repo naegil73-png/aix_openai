@@ -44,11 +44,11 @@ def blist(request):
         rows_list.append(data)
     cursor.close()
     conn.close()
-    context={'blist':rows_list}
+    context={'blist':rows_list}         # sql을 통해서 받은 자료를 blist에 담아서 html 문서로 보내라
     return render(request,'blist.html',context)
 
 def blist2(request):
     qs = Board.objects.all()
     print('확인')
-    context = {'blist':qs}
+    context = {'blist2':qs}
     return render(request,'blist2.html',context)
