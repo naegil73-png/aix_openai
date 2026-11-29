@@ -31,23 +31,9 @@ conn.close()
 # row = cursor.fetchone()
 # print(row)
 
-# kor+eng+math/3 평균 80점 이상인 사람을 출력하시오.
-
-while True:
-    kor = int(input('(ex:50점)'))
-    eng = int(input('(ex:50점)'))
-    math = int(input('(ex:50점)'))
-    avg = (kor+eng+math)/3
-    if kor == '': break
-    # 실행문
-    sql = f'select * from stuscore where {avg} >= 80'}
-    cursor.execute(sql)
-
-
-
 
 # 이름에 a가 포함된 학생을 출력하시오.
-while True:
+# while True:
 
 
 

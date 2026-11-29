@@ -3,8 +3,10 @@ import os
 from dotenv import load_dotenv
 
 # oracle접속정보 - sql정보를 더블클릭
+# 같은 폴더에 있으면, BASE_DIR필요없이 곧바로 환경변수를 load함
 load_dotenv()
-ora_conn = os.getenv('ora_conn')
+# 오라클에 연결
+ora_conn = os.getenv('ora_conn') # .env파일에 접속정보가 1줄로 되어 있을 때
 conn = oracledb.connect(ora_conn)
 # print(conn.version)
 
