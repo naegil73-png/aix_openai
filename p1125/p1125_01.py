@@ -16,7 +16,7 @@ print(os.getenv('ora_id'))
 # conn = oracledb.connect(ora_conn)
 
 
-conn = oracledb.connect('ora_user/1111@localhost:1521/XE')
+conn = oracledb.connect('ora_user/1111@localhost:1521/XEPDB1')
 
 cursor = conn.cursor()
 sql = 'select * from stuscore'

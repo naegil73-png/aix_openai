@@ -1,3 +1,5 @@
+# stuscore에 있는 자료 중 번호, 학교, 이름을 출력
+
 import os
 import oracledb
 from dotenv import load_dotenv

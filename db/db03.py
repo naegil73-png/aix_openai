@@ -1,3 +1,5 @@
+# 파이썬으로 oracle DB에 있는 stuscore2에 3, 신림고, 홍길순을 입력하시오
+
 import oracledb
 import os
 from dotenv import load_dotenv
@@ -8,15 +10,6 @@ conn = oracledb.connect(ora_conn)
 
 cursor = conn.cursor() 
 
-import oracledb
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
-ora_conn = os.getenv('ora_conn')
-conn = oracledb.connect(ora_conn)
-
-cursor = conn.cursor()
 # insert
 no = 2
 name = '홍길순'

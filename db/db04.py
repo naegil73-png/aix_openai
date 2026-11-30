@@ -1,3 +1,5 @@
+# kor_loan_status 파일이 없음
+
 import oracledb
 import os
 from dotenv import load_dotenv

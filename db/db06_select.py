@@ -1,3 +1,5 @@
+# sql DB에 있는 employees, emprank를 이용해서 직원의 연봉등급을 출력하시오.
+
 import os
 import oracledb
 from dotenv import load_dotenv
@@ -20,38 +22,61 @@ cursor = conn.cursor()
 # -- 10000-11999   B
 # -- 12000 - 30000 A등급
 
-# 디장고 -> html key,value 전달됨.(dict타입 변환)
-# employees,departments - emp_name,department_id,department_name
-sql = '''
-select name,kor+eng+math total,sw from stuscore
+sql = ''' select emp_name, emprank, salary from employees, emprank where salary between low_salary and high_salary
 '''
+
 cursor.execute(sql)
 
-# 컬럼명을 추출 - name,total,sw
 columns = [col[0] for col in cursor.description]
-
-# 4. 데이터정보전달
 rows = cursor.fetchall()
 
-# 4-2 딕셔너리 형태로 변환 
-rows = [ dict(zip(columns,row)) for row in rows ]
-print(rows)
-context={'stulist':rows}
+row_list = []
+for row in rows:
+    data = dict(zip(columns,row))
+    if data['EMP_NAME'] is not None \
+    and hasattr(data['EMP_NAME'],'read'):
+        data['EMP_NAME'] = data['EMP_NAME'].read()
+    row_list.append(data)
+    print(data)
 
-# return render('index.html',context)
-
-# # 5. 데이터출력
-# for row in rows:
-#     print(row[0],row[1],row[2],row[3])
-
-# 5-2. insert,update,delete할 경우
-# insert - board
-# insert - file1
-# insert - file2
-# insert - file3
-# conn.commit()
-# conn.rollback()
-
-# 6. db정보 닫기    
 cursor.close()
 conn.close()
+
+
+
+
+# # 디장고 -> html key,value 전달됨.(dict타입 변환)
+# # employees,departments - emp_name,department_id,department_name
+# sql = '''
+# select name,kor+eng+math total,sw from stuscore
+# '''
+# cursor.execute(sql)
+
+# # 컬럼명을 추출 - name,total,sw
+# columns = [col[0] for col in cursor.description]
+
+# # 4. 데이터정보전달
+# rows = cursor.fetchall()
+
+# # 4-2 딕셔너리 형태로 변환 
+# rows = [ dict(zip(columns,row)) for row in rows ]
+# print(rows)
+# context={'stulist':rows}
+
+# # return render('index.html',context)
+
+# # # 5. 데이터출력
+# # for row in rows:
+# #     print(row[0],row[1],row[2],row[3])
+
+# # 5-2. insert,update,delete할 경우
+# # insert - board
+# # insert - file1
+# # insert - file2
+# # insert - file3
+# # conn.commit()
+# # conn.rollback()
+
+# # 6. db정보 닫기    
+# cursor.close()
+# conn.close()
