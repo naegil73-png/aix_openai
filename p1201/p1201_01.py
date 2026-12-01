@@ -23,18 +23,19 @@ ASSISTANT_INSTRUCTIONS = '''
 #-------------------------------------------------------------------
 # user_input:입력정보, previous_id : 이전 turn의 id(번호)
 def create_turn(user_input,previous_id:str | None):
-    request_options: dict = {
+    request_options: dict = {                   # 이름이 request_options라는 딕셔너리를 만든다.
         'model': 'gpt-5.6-sol',
         'instructions': ASSISTANT_INSTRUCTIONS,
         'input': user_input,
         'max_output_tokens': 600,
     }
     # 이전 turn이 존재하면 previous_response_id를 추가
-    if previous_id is not None:
-        request_options['previous_response_id'] = previous_id
+    if previous_id is not None:                 # 딕셔너리에 previous_id(이전값)가 있다면, 딕셔너리의 previous_response_id의 키값에 이전 값을 할당하라. 없으면 통과
+        request_options['previous_response_id'] = previous_id # previous_response_id는 ai가 이전응답을 알아보는 id이름임. previous_id는 이전응답의 value임
+        # 딕셔너리에 previois_response_id(이전 값을 가르키는 key) 값으로 이전값을 할당하라.
     # 스트리밍 요청
     try:
-        response = client.responses.create(**request_options,stream=True)
+        response = client.responses.create(**request_options,stream=True) # **는 딕셔너리의 값만 꺼내 줌
     except Exception as e:
         print(f'에러코드 : {e}')
     # if not response.output_text.strip():
