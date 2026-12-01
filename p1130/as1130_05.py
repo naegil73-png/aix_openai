@@ -1,3 +1,7 @@
+# GPT에게 2박3일 여행지에 해당되는 관광코스와 일정을 
+# [여행지],[여행지코스],[여행지설명],[일정]으로 나누어 제안 받는 코드 작성하고, 그 결과를 파일로 저장
+
+
 import os
 import time
 from dotenv import load_dotenv
