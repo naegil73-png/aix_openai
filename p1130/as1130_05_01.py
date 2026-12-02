@@ -33,7 +33,7 @@ try:
 
             pieces.append(event.delta) # pieces에 추가된 글자를 합하라
             print(event.delta) # 추가된 글자들을 출력하라
-        elif event.type == 'response.completed':
+        elif event.type == 'response.completed': # 파일 저장, DB적재 처럼 중간에 끊긴 파일을 저장하면 안될 경우에는 사용해야 함
             completed_response = event.response # response.completed가 오면, event.response안에 응답종료와 최종요약정보가 담겨서 옴
 
 
