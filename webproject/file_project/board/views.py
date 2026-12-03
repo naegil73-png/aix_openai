@@ -151,4 +151,4 @@ def bview(request,bno=None):
         'ai_result': ai_result,
         'ai_error': ai_error,
     }
-    return render(request, 'board/bwrite.html',context)
+    return render(request, 'bwrite.html',context)
