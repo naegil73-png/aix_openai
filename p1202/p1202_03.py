@@ -29,6 +29,7 @@ allowed_efforts = {'low','medium','high'} # 이미지품질
 allowed_details = {'auto','low','high','original'} # 이미지분석난이도
 max_image_bytes = 10*1024*1024  # 업로드 이미지 크기 10MB
 
+
 system_instructions = (
     "당신은 사진촬영 전문가입니다. "
     "사진에 대한 이미지, 이해도가 높고 상대방에게 생생하게 설명할 수 있습니다." \
@@ -64,7 +65,7 @@ def validate_options(effort:str,detail:str) -> tuple[str,str]:
 
 # api응답 추론 토큰 사용량 체크
 def extract_reasoning_token(response:object) -> int:
-    usage = getattr(response,'usage',None)  # api전체 사용량
+    usage = getattr(response,'usage',None)  # api전체 사용량, # 응답에서 usage(토큰 사용량을 꺼내라)
     output_details = getattr(usage,'output_tokens_details',None) # 출력토큰 정보
     return getattr(output_details,'reasoning_tokens',0) or 0     # 추론에 사용된 토큰정보
 
@@ -76,7 +77,7 @@ def analyze_image(image_source:str,effort:str,detail:str) -> tuple[str,float,int
     started_at = time.perf_counter() # 시작시간
 
     # 모델정보전달 - open ai전달
-    response = client.responses.create(
+    response = client.responses.create(                             # response에는 분석결과 텍스트와 상태, 토큰사용량, 세부정보가 담겨있음
         model = model,
         reasoning={'effort':effort},   # 추론수준 - 정밀하게 추론할지
         instructions = system_instructions,
