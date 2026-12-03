@@ -29,10 +29,10 @@ BASE_DIR = LAB_DIR.parent
 OUTPUT_DIR = LAB_DIR / 'outputs'
 
 # 입력받은 과학수업 사진
-INPUT_IMAGE_PATH = LAB_DIR / 'science_class.jpg'
+INPUT_IMAGE_PATH = LAB_DIR / 'tour_gyeongju.jpg'
 
 # 생성된 포스터 저장 위치
-OUTPUT_IMAGE_PATH = OUTPUT_DIR / 'science_poster.png'
+OUTPUT_IMAGE_PATH = OUTPUT_DIR / 'tour_gyeongju2.png'
 
 
 # ------------------------------------------------
