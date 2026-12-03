@@ -1,12 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <title>홈</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; line-height: 1.6; }
+    .menu a { margin-right: 14px; }
+  </style>
 </head>
 <body>
-    <h1>메인페이지</h1>
-    <p><a href={% url 'board_write' %}>게시판 파일 첨부</a></p>
+  <h1>메인 페이지</h1>
+
+  <div class="menu">
+    <a href="{% url 'board:blist' %}">게시글 목록</a>
+    <a href="{% url 'board:bwrite' %}">게시글 등록(AI 분석)</a>
+  </div>
 </body>
 </html>

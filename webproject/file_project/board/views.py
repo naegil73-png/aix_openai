@@ -67,7 +67,7 @@ def analyze_image(file_path,bcontent=''):
                 'role':'user',
                 'content':[
                     {'type':'input_text','text':prompt},
-                    {'type':'input_img','img_url':image_url},
+                    {'type':'input_image','image_url':image_url},
                 ]
             }
         ]
@@ -80,5 +80,74 @@ def blist(request):
     context = {'list':qs}
     return render(request, 'blist.html', context)
 
+def bwrite(request):
+    if request.method == "GET":
+        return render(request, 'bwrite.html')
+    elif request.method == "POST":
+        btitle = request.POST.get('btitle')
+        bcontent = request.POST.get('bcontent')
+        bfile = request.FILES.get('bfile')
+
+        qs = Board.objects.create(btitle=btitle,bcontent=bcontent,bfile=bfile)
+
+        ai_result = ''
+        ai_error = ''
+        if bfile:
+            try:
+                ai_result = analyze_image(qs.bfile.path,bcontent=bcontent or '')
+                if hasattr(qs, 'bai_result'):
+                    qs.bai_result = ai_result
+                    qs.save(update_fields=['bai_result'])
+            except (UnidentifiedImageError, Exception) as e:
+                ai_error = str(e)
+                print('에러',e)
+
+        context = {
+            'temp': 1,
+            'board': qs,
+            'ai_result': ai_result,
+            'ai_error': ai_error,
+        }
+        return render(request, 'bwrite.html', context)
+
 def bview(request,bno):
-    qs = Board
+    qs = Board.objects.filter(bno=bno).first()
+    ai_result = ''
+    ai_error = ''
+
+    if qs:
+        if request.method == 'POST':
+            bfile = request.FILES.get('bfile')
+            if bfile:
+                qs.bfile = bfile
+                qs.save(update_fields=['bfile'])
+                try:
+                    ai_result = analyze_image(qs.bfile.path, bcontent=qs.bcontent or '')
+                    if hasattr(qs, 'bai_result'):
+                        qs.bai_result = ai_result
+                        qs.save(update_fields=['bai_result'])
+                except (UnidentifiedImageError, Exception) as e:
+                    ai_error = str(e)
+                    print('에러:', e)
+            else:
+                ai_error = '분석할 이미지를 선택해 주세요.'
+
+        if not ai_result and not ai_error:
+            if hasattr(qs, 'bai_result') and qs.bai_result:
+                ai_result = qs.bai_result
+            elif qs.bfile:
+                try:
+                    ai_result = analyze_image(qs.bfile.path, bcontent=qs.bcontent or '')
+                    if hasattr(qs, 'bai_result'):
+                        qs.bai_result = ai_result
+                        qs.save(update_fields=['bai_result'])
+                except (UnidentifiedImageError, Exception) as e:
+                    ai_error = str(e)
+                    print('에러:', e)
+
+    context = {
+        'board': qs,
+        'ai_result': ai_result,
+        'ai_error': ai_error,
+    }
+    return render(request, 'board/bwrite.html',context)
