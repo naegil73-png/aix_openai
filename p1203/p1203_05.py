@@ -7,19 +7,29 @@ import openai
 from openai import OpenAI,OpenAIError
 #----------------------------------
 import wave     # wav파일 정보확인
-
-
+import json
 
 # 1. 변수지정
 LAB_DIR = Path(__file__).resolve().parent
 BASE_DIR = LAB_DIR.parent
-INPUT_PATH = LAB_DIR/'input'/'meeting_sample.wav'   # 음성파일위치
+INPUT_PATH = LAB_DIR/'input'/'voice_record.wav'                             # 음성파일위치
 OUTPUT_DIR = LAB_DIR/'outputs'
-BASELINE_PATH = OUTPUT_DIR/'base.txt'    # 음성파일을 txt파일저장
+BASELINE_PATH = OUTPUT_DIR/'base.txt'                                       # 음성파일을 txt파일저장
+SEGMENTS_PATH = OUTPUT_DIR /"t_segments.json"
 
 # 음성파일 25mb
 MAX_AUDIO_BYTES = 25_000_000
 SUPPORTED_SUFFIXES = {'.mp3','.mp4','.mpeg','.mpga','.m4a','.wav','.webm'}
+
+
+#-------------------------------------------------------------
+# Whisper 프롬프트에는 지시문이 아니라 실제 발화의 올바른 표기를 제공합니다.
+# 음성에 대한 힌트를 제공해서 더 정확하게 텍스트로 변환되도록 해줌.
+TERM_HINT = (
+    "그린 스쿨 과학 축제, 2학년, 3학년, GPT Image 2, Responses API, "
+    "미디어실, 김서연 선생님, 개인정보가 포함된 파일은 공유하지 않습니다."
+)
+
 
 #-------------------------------------------------------------
 # 2. 파일불러오기/openAI 연결
@@ -82,25 +92,60 @@ def transcribe_baseline() -> str:
         transcription = client.audio.transcriptions.create(
             model='whisper-1', # 음성인식모델
             file=audio_file,
-            language='ko'
+            language='ko',
+            prompt=TERM_HINT, # 힌트문장이 추가됨.
+            response_format="verbose_json",
+            timestamp_granularities=["segment"], # 음성을 구간별 분리
         )
         # 음성파일 글자 가져옴
-        transcript_text = ( getattr(transcription,'text','') or '').strip()
+        transcript_text = ( getattr(transcription,'text','')or '').strip()
         if not transcript_text:
             raise ValueError('기본 전사(음성파일txt변환) 텍스트가 없습니다.')
+
+        #-------------------------------------------
+
+        # 오류 문장의 원음 위치를 찾을 수 있도록 유효한 구간만 저장합니다.
+        segment_rows: list[dict[str, float | str]] = []
+        for segment in (getattr(transcription, "segments", None) or []):
+            start = getattr(segment, "start", None)
+            end = getattr(segment, "end", None)
+            text = (getattr(segment, "text", "") or "").strip()
+
+            # 검증하는 단계
+            if not isinstance(start, (int, float)) or not isinstance(end, (int, float)):
+                continue
+            if start < 0 or end < start or not text:
+                continue
+
+            # 리스트타입 - dict형태
+            segment_rows.append(
+                {
+                    "start": round(float(start), 3),
+                    "end": round(float(end), 3),
+                    "text": text,
+                }
+            )
+        #-------------------------------------------
+
         # 상위폴더가 없으면 생성, 폴더가 존재해도 에러처리 하지 말고 skip
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         BASELINE_PATH.write_text(transcript_text,encoding='utf-8') # 글자저장
+
+        SEGMENTS_PATH.write_text(
+            # json타입으로 변경 / ensure_ascii: ascii문자 그대로 저장 / indent:줄바꿈 2줄
+            json.dumps(segment_rows, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
 
         finished_at = time.perf_counter() - started_at # 종료시간
 
         # 출력
         print(f"파일크기 : {metadata['size_bytes']}")
-        if 'duration_second' in metadata:
-            print(f'녹음길이 : {metadata['duration_seconds']:.2f} 초')
-        print(f'기본전사글자 : {transcript_text}')
-        print(f'저장파일 : {BASELINE_PATH.resolve()}')
-        print(f'소요시간 : {finished_at:.2f} 초')
+        if 'duration_seconds' in metadata:
+            print(f"녹음길이 : {metadata['duration_seconds']:.2f} 초")
+        print(f"기본전사글자 : {transcript_text}")
+        print(f"저장파일 : {BASELINE_PATH.resolve()}")
+        print(f"소요시간 : {finished_at:.2f} 초")
     return transcript_text      # 음성파일 변환글자 리턴
 
 #----------------------------------------------------------------------
@@ -109,4 +154,4 @@ if __name__ == '__main__':
     try:
         transcribe_baseline()
     except Exception as e:
-        print('에러코드 : {e}')
+        print(f'에러코드 : {e}')
