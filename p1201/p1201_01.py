@@ -23,23 +23,24 @@ ASSISTANT_INSTRUCTIONS = '''
 #-------------------------------------------------------------------
 # user_input:입력정보, previous_id : 이전 turn의 id(번호)
 def create_turn(user_input,previous_id:str | None):
-    request_options: dict = {
+    request_options: dict = {                   # 이름이 request_options라는 딕셔너리를 만든다.
         'model': 'gpt-5.6-sol',
         'instructions': ASSISTANT_INSTRUCTIONS,
         'input': user_input,
         'max_output_tokens': 600,
     }
     # 이전 turn이 존재하면 previous_response_id를 추가
-    if previous_id is not None:
-        request_options['previous_response_id'] = previous_id
+    if previous_id is not None:                 # 딕셔너리에 previous_id(이전값)가 있다면, 딕셔너리의 previous_response_id의 키값에 이전 값을 할당하라. 없으면 통과
+        request_options['previous_response_id'] = previous_id # previous_response_id는 ai가 이전응답을 알아보는 id이름임. previous_id는 이전응답의 value임
+        # 딕셔너리에 previois_response_id(이전 값을 가르키는 key) 값으로 이전값을 할당하라.
     # 스트리밍 요청
     try:
-        response = client.responses.create(**request_options,stream=True)
+        response = client.responses.create(**request_options,stream=True) # **는 딕셔너리의 값만 꺼내 줌
     except Exception as e:
         print(f'에러코드 : {e}')
     # if not response.output_text.strip():
     #     raise RuntimeError('응답이 없습니다. 모델이 응답하지 않았습니다.')
-    return response
+    return response            
 
 
 # ---------------------------------------------------------------------
@@ -64,7 +65,7 @@ print()
 # print(first_response.output_text)
 # print(f'첫번째 response_id : {first_response.id}')
 
-# 스트리밍으로 응답 받기
+# 스트리밍으로 응답 받기  
 for event in first_response:
     if event.type =='response.output_text.delta':
         if first_delta_at is None:
@@ -72,9 +73,9 @@ for event in first_response:
         pieces.append(event.delta)           # 부분적인정보를 리스트에 저장
         print(event.delta,end='',flush=True) # 바로 출력
     elif event.type == 'response.completed':
-        completed_response = event.response  # 완료정보를 저장
-        print(f'첫번째 response_id : {completed_response.id}')
-
+        completed_response = event.response  # 완료정보를 저장 
+        print(f'첫번째 response_id : {completed_response.id}')    
+               
 
 
 #----------------------------------------------------------------------
@@ -91,6 +92,7 @@ for event in second_response:
         print(event.delta,end='',flush=True) # 바로 출력
     elif event.type == 'response.completed':
         completed_response2 = event.response  # 완료정보를 저장
+        print(f'두번째 response_id : {completed_response2.id}')
 
 finished_time = time.perf_counter() # 시간생성-종료시간.
 #----------------------------------------------------------------------
@@ -101,3 +103,7 @@ print('첫번째 id : ',completed_response.id)
 print('두번째 id : ',completed_response2.id)
 print('첫번째 응답까지 걸린 시간 : ',first_delta_at-started_time)
 print('실행시간 : ',finished_time-started_time)
+
+
+
+

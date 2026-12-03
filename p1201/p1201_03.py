@@ -4,7 +4,7 @@ import os
 import time
 from pathlib import Path
 from dotenv import load_dotenv
-import openai
+import openai   
 from openai import OpenAI
 from pydantic import BaseModel, Field
 
@@ -105,7 +105,7 @@ DEVELOPER_GUIDE = f'''
     {CACHE_REFERENCE}
     '''.strip()
 
-CACHE_KEY = 'lesson_planner_v1'  #임의로 지정 / 관련 요청들이 캐시 그룹으로 사용됨.
+CACHE_KEY = 'lesson-planner-v1'  #임의로 지정 / 관련 요청들이 캐시 그룹으로 사용됨.
 
 
 #--------------------------------------------------------------------
@@ -122,7 +122,7 @@ def build_cashed_input(user_request:str) -> list[dict[str,object]]:
                     'type':'input_text',
                     'text' : DEVELOPER_GUIDE,
                     # 명시적 지시자로 캐시 접두사를 지정하겠다고 선언
-                    'prompt_cache_breakpoint':{'mode':'explicit'},
+                    #'prompt_cache_breakpoint':{'mode':'explicit'},
                 }
             ],
         },
@@ -148,7 +148,7 @@ def create_lesson_plan(user_request:str):
             input = build_cashed_input(user_request), # 접두사를 붙여 입력내용전달
             text_format=LessonPlan,      # LessonPlan안에 Activity 함께 전달
             max_output_tokens = 1200,
-            prompt_cache_key=CACHE_KEY,  # instructions
+            prompt_cache_key=CACHE_KEY,  # instructions 
         )
     except:
         raise RuntimeError('구조화된 수업안을 만들지 못했습니다.')
@@ -181,18 +181,18 @@ def print_lesson_plan(label:str,plan:LessonPlan) -> None:
         print(f'안전 안내 : {activity.safety_note}')
 
     print()
-    print(f'마무리 질문 : {plan.exit_ticket}')
+    print(f'마무리 질문 : {plan.exit_ticket}')    
 
 #-------------------------------------------------------------------
 # 캐시 사용량
 def get_cache_metrics(response) -> tuple[int,int]:
     ''' 응답에서 캐시 읽기와 쓰기 토큰 '''
-    input_details = getattr(response.usage,'input_tokens_details',None)
+    input_details = getattr(response.usage,'input_tokens_details',None) 
     if input_details is None:
         return 0,0
-    cached_tokens = getattr(input_details,'cached_tokens',0) or 0
+    cached_tokens = getattr(input_details,'cached_tokens',0) or 0  
     cache_write_tokens = getattr(input_details,'cache_write_tokens',0) or 0
-    return cached_tokens,cache_write_tokens
+    return cached_tokens,cache_write_tokens 
 
 #-------------------------------------------------------------------
 # 첫번째 요청결과
@@ -230,3 +230,7 @@ print()
 print('[ 두번째 요청 캐시 사용량 ]')
 print(f'캐시 읽기 토큰 : {second_cached_tokens}')
 print(f'캐시 쓰기 토큰 : {second_cache_write_tokens}')
+
+
+
+
