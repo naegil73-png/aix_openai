@@ -15,7 +15,7 @@ from board.models import Board
 BASE_DIR = Path(__file__).resolve().parents[3]
 ENV_FILE = BASE_DIR/'.env'
 load_dotenv(ENV_FILE)
-allowed_mime_types = {'image/jpeg','image/png','image/webp'}
+allowed_mime_types = {'jpeg','png','webp'}
 max_image_bytes = 10*1024*1024
 LAB_DIR = Path(__file__).resolve().parent
 api_key = os.getenv('open_ai_key')
@@ -40,9 +40,9 @@ def analyze_image(file_path,bcontent=''):
     with Image.open(path_obj) as img:
         fmt = (img.format or '').lower()
 
-    mime_type = f'image/{fmt}' if fmt in {'jpeg','png','webp'} else ''
-    if mime_type not in allowed_mime_types:
+    if fmt not in allowed_mime_types:
         raise ValueError("지원되는 파일만 입력하세요.")
+    mime_type = f'image/{fmt}'
 
 
     with open(path_obj,'rb') as img_file:
@@ -110,8 +110,9 @@ def bwrite(request):
         }
         return render(request, 'bwrite.html', context)
 
-def bview(request,bno):
-    qs = Board.objects.filter(bno=bno).first()
+def bview(request,bno=None):
+    target_bno = bno or request.GET.get('bno')
+    qs = Board.objects.filter(bno=target_bno).first() if target_bno else None
     ai_result = ''
     ai_error = ''
 
