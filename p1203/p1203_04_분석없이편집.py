@@ -29,7 +29,7 @@ OUTPUT_DIR = Path(__file__).resolve().parent/'outputs' # C:\workspace\aix_openai
 
 
 # 입력받은 과학수업 사진
-INPUT_IMAGE_PATH = LAB_DIR / 'science_class.jpg'
+INPUT_IMAGE_PATH = LAB_DIR / 'tour_gyeongju.jpg'
 
 load_dotenv()
 api_key = os.getenv('open_ai_key')

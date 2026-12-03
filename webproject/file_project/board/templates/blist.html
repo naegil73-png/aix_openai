@@ -4,25 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
-    <script>
-        function fbtn(){
-            alert('파일을 등록합니다.')
-
-        }
-    </script>
 </head>
 <body>
-    <h1>게시판</h1>
-    <form method='post' enctype='multipart/form-data'>
-        {% csrf_token %}
-
-    <div class='field'>
-        <label for='title'>제목</label>
-        <input id='title' type='text' name='title'>{{title}}</div>
-    <div class='field'>
-        <label for='content'>내용</label>
-        <input id='content' type='text' name='content'>{{content}}</div>
-    <div class='field'
-
+    <h1>게시글 목록</h1>
+    <a href="{% url 'bwrite' %}">글쓰기</a>
+    <table>
+        <thead>
+            <tr>
+                <th>번호</ht>
+                <th>제목</ht>
+                <th>내용</ht>
+                <th>첨부파일</ht>
+                <th>분석결과</ht>
+                </tr>
+            </thead>
+            <tbody>
+                {% for board in list %}
+                <tr>
+                    <td>{{board.bno}}</td>
+                    <td>{{board.title}}</td>
+                    <td>{{board.content}}</td>
+                    <td>{{board.bfile}}
+                        {% if board.bfile %}
+                        <div><img src
+                    </td>
 </body>
 </html>
