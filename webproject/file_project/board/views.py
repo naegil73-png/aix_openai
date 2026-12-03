@@ -83,24 +83,40 @@ def blist(request):
 def bwrite(request):
     if request.method == "GET":
         return render(request, 'bwrite.html')
-    elif request.method == "POST":
-        btitle = request.POST.get('btitle')
-        bcontent = request.POST.get('bcontent')
+
+    if request.method == "POST":
+        btitle = (request.POST.get('btitle') or '').strip()
+        bcontent = (request.POST.get('bcontent') or '').strip()
         bfile = request.FILES.get('bfile')
 
-        qs = Board.objects.create(btitle=btitle,bcontent=bcontent,bfile=bfile)
+        is_async = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
+        if not btitle and is_async:
+            return JsonResponse({'ok': False, 'error': '제목을 입력해 주세요.'}, status=400)
+
+        qs = Board.objects.create(btitle=btitle, bcontent=bcontent, bfile=bfile)
 
         ai_result = ''
         ai_error = ''
         if bfile:
             try:
-                ai_result = analyze_image(qs.bfile.path,bcontent=bcontent or '')
-                if hasattr(qs, 'bai_result'):
-                    qs.bai_result = ai_result
-                    qs.save(update_fields=['bai_result'])
+                ai_result = analyze_image(qs.bfile.path, bcontent=bcontent)
+                if hasattr(qs, 'analysis'):
+                    qs.analysis = ai_result
+                    qs.save(update_fields=['analysis'])
             except (UnidentifiedImageError, Exception) as e:
                 ai_error = str(e)
-                print('에러',e)
+                print('에러:', e)
+
+        if is_async:
+            return JsonResponse({
+                'ok': True,
+                'bno': qs.bno,
+                'btitle': qs.btitle,
+                'bfile_url': qs.bfile.url if qs.bfile else '',
+                'ai_result': ai_result,
+                'ai_error': ai_error,
+            })
 
         context = {
             'temp': 1,
@@ -110,45 +126,63 @@ def bwrite(request):
         }
         return render(request, 'bwrite.html', context)
 
-def bview(request,bno=None):
+def bview(request, bno=None):
     target_bno = bno or request.GET.get('bno')
     qs = Board.objects.filter(bno=target_bno).first() if target_bno else None
     ai_result = ''
     ai_error = ''
+    is_async = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
 
-    if qs:
-        if request.method == 'POST':
-            bfile = request.FILES.get('bfile')
-            if bfile:
-                qs.bfile = bfile
-                qs.save(update_fields=['bfile'])
-                try:
-                    ai_result = analyze_image(qs.bfile.path, bcontent=qs.bcontent or '')
-                    if hasattr(qs, 'bai_result'):
-                        qs.bai_result = ai_result
-                        qs.save(update_fields=['bai_result'])
-                except (UnidentifiedImageError, Exception) as e:
-                    ai_error = str(e)
-                    print('에러:', e)
-            else:
-                ai_error = '분석할 이미지를 선택해 주세요.'
+    if not qs:
+        if is_async:
+            return JsonResponse({'ok': False, 'error': '게시글을 찾을 수 없습니다.'}, status=404)
+        return render(request, 'bview.html', {
+            'board': None,
+            'ai_result': '',
+            'ai_error': '게시글을 찾을 수 없습니다.',
+        })
 
-        if not ai_result and not ai_error:
-            if hasattr(qs, 'bai_result') and qs.bai_result:
-                ai_result = qs.bai_result
-            elif qs.bfile:
-                try:
-                    ai_result = analyze_image(qs.bfile.path, bcontent=qs.bcontent or '')
-                    if hasattr(qs, 'bai_result'):
-                        qs.bai_result = ai_result
-                        qs.save(update_fields=['bai_result'])
-                except (UnidentifiedImageError, Exception) as e:
-                    ai_error = str(e)
-                    print('에러:', e)
+    if request.method == 'POST':
+        bfile = request.FILES.get('bfile')
+        if bfile:
+            qs.bfile = bfile
+            qs.save(update_fields=['bfile'])
+            try:
+                ai_result = analyze_image(qs.bfile.path, bcontent=qs.bcontent or '')
+                if hasattr(qs, 'analysis'):
+                    qs.analysis = ai_result
+                    qs.save(update_fields=['analysis'])
+            except (UnidentifiedImageError, Exception) as e:
+                ai_error = str(e)
+                print('에러:', e)
+        else:
+            ai_error = '분석할 이미지를 선택해 주세요.'
+
+        if is_async:
+            return JsonResponse({
+                'ok': True,
+                'bno': qs.bno,
+                'bfile_url': qs.bfile.url if qs.bfile else '',
+                'ai_result': ai_result,
+                'ai_error': ai_error,
+            })
+
+    if not ai_result and not ai_error:
+        if hasattr(qs, 'analysis') and qs.analysis:
+            ai_result = qs.analysis
+        elif qs.bfile:
+            try:
+                ai_result = analyze_image(qs.bfile.path, bcontent=qs.bcontent or '')
+                if hasattr(qs, 'analysis'):
+                    qs.analysis = ai_result
+                    qs.save(update_fields=['analysis'])
+            except (UnidentifiedImageError, Exception) as e:
+                ai_error = str(e)
+                print('에러:', e)
 
     context = {
         'board': qs,
         'ai_result': ai_result,
         'ai_error': ai_error,
     }
-    return render(request, 'bwrite.html',context)
+    return render(request, 'bview.html', context)

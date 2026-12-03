@@ -1,67 +1,91 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <title>게시글 등록</title>
-  <style>
-    .row { margin-bottom: 12px; }
-    .analysis-box {
-      margin-top: 8px;
-      padding: 12px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      white-space: pre-line;
-      line-height: 1.5;
-    }
-    .error-box {
-      margin-top: 8px;
-      padding: 10px;
-      border: 1px solid #fca5a5;
-      background: #fef2f2;
-      color: #b91c1c;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <title>게시글 등록</title>
 </head>
 <body>
-  <h2>게시글 등록</h2>
+    <h2>게시글 등록</h2>
 
-  <form action="{% url 'board:bwrite' %}" method="post" enctype="multipart/form-data">
-    {% csrf_token %}
+    <form id="writeForm" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div>
+            <label for="id_btitle">제목</label><br>
+            <input type="text" name="btitle" id="id_btitle">
+        </div>
+        <div style="margin-top: 8px;">
+            <label for="id_bcontent">내용</label><br>
+            <textarea name="bcontent" id="id_bcontent" rows="5" cols="40"></textarea>
+        </div>
+        <div style="margin-top: 8px;">
+            <label for="id_bfile">첨부파일</label><br>
+            <input type="file" name="bfile" id="id_bfile" accept="image/*">
+        </div>
+        <div style="margin-top: 12px;">
+            <button type="submit" id="submitBtn">등록</button>
+        </div>
+    </form>
 
-    <div class="row">
-      <label for="id_btitle">제목</label><br />
-      <input id="id_btitle" type="text" name="btitle" value="{{ board.btitle|default:'' }}" />
-    </div>
+    <div id="statusBox" style="margin-top: 16px; color: #444;"></div>
+    <div id="errorBox" style="margin-top: 8px; color: #c00;"></div>
+    <div id="previewBox" style="margin-top: 12px;"></div>
+    <pre id="resultBox" style="margin-top: 8px; white-space: pre-wrap;"></pre>
 
-    <div class="row">
-      <label for="id_bcontent">내용</label><br />
-      <textarea id="id_bcontent" name="bcontent" rows="4" cols="50">{{ board.bcontent|default:'' }}</textarea>
-    </div>
+    <script>
+    const writeForm = document.getElementById('writeForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusBox = document.getElementById('statusBox');
+    const errorBox = document.getElementById('errorBox');
+    const previewBox = document.getElementById('previewBox');
+    const resultBox = document.getElementById('resultBox');
 
-    <div class="row">
-      <label for="id_bfile">첨부파일</label><br />
-      <input id="id_bfile" type="file" name="bfile" accept="image/*" />
+    writeForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
 
-      <div id="ai-result-box">
-        {% if ai_error %}
-          <div class="error-box">{{ ai_error }}</div>
-        {% elif ai_result %}
-          <div class="analysis-box">
-            <strong>[AI 분석결과]</strong><br />
-            {{ ai_result }}
-          </div>
-        {% endif %}
-      </div>
-    </div>
+        errorBox.textContent = '';
+        previewBox.innerHTML = '';
+        resultBox.textContent = '';
+        statusBox.textContent = '등록 및 이미지 분석 중입니다...';
+        submitBtn.disabled = true;
 
-    {% if board.bno %}
-      <div class="row">번호: {{ board.bno }}</div>
-    {% endif %}
+        try {
+            const formData = new FormData(writeForm);
+            const response = await fetch(window.location.pathname, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
 
-    <div class="row">
-      <button type="submit">등록</button>
-      <a href="{% url 'board:blist' %}">목록</a>
-    </div>
-  </form>
+            const data = await response.json();
+
+            if (!response.ok || !data.ok) {
+                errorBox.textContent = data.error || '처리 중 오류가 발생했습니다.';
+                statusBox.textContent = '';
+                return;
+            }
+
+            statusBox.textContent = `등록 완료 (번호: ${data.bno})`;
+
+            if (data.bfile_url) {
+                previewBox.innerHTML = `<img src="${data.bfile_url}" alt="첨부 이미지" style="max-width: 300px;">`;
+            }
+
+            if (data.ai_error) {
+                errorBox.textContent = `이미지 분석 오류: ${data.ai_error}`;
+            }
+
+            if (data.ai_result) {
+                resultBox.textContent = data.ai_result;
+            }
+        } catch (err) {
+            errorBox.textContent = '요청 처리 중 오류가 발생했습니다: ' + err.message;
+            statusBox.textContent = '';
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+    </script>
 </body>
 </html>

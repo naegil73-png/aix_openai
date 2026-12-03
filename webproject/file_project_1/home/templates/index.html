@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>홈</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; line-height: 1.6; }
+    .menu a { margin-right: 14px; }
+  </style>
+</head>
+<body>
+  <h1>메인 페이지</h1>
+
+  <div class="menu">
+    <a href="{% url 'board:blist' %}">게시글 목록</a>
+    <a href="{% url 'board:bwrite' %}">게시글 등록(AI 분석)</a>
+  </div>
+</body>
+</html>

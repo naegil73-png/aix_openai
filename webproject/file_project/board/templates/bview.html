@@ -1,70 +1,73 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <title>게시글 상세보기</title>
-  <style>
-    .row { margin-bottom: 12px; }
-    .analysis-box {
-      margin-top: 10px;
-      padding: 12px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      white-space: pre-line;
-      line-height: 1.5;
-    }
-    .error-box {
-      margin-top: 10px;
-      padding: 10px;
-      border: 1px solid #fca5a5;
-      background: #fef2f2;
-      color: #b91c1c;
-    }
-    img { max-width: 360px; height: auto; display: block; margin-top: 6px; }
-  </style>
-</head>
-<body>
-  <h2>게시글 상세보기</h2>
+{% if board %}
+    <h2>{{ board.btitle }}</h2>
+    <p>{{ board.bcontent }}</p>
 
-  {% if board %}
-    <div class="row"><strong>번호:</strong> {{ board.bno }}</div>
-    <div class="row"><strong>제목:</strong> {{ board.btitle }}</div>
-    <div class="row"><strong>내용:</strong><br />{{ board.bcontent }}</div>
-
-    <div class="row">
-      <strong>첨부파일:</strong>
-      {% if board.bfile %}
-        <div>{{ board.bfile.name }}</div>
-        <img src="{{ board.bfile.url }}" alt="{{ board.btitle }}" />
-      {% else %}
-        <div>첨부된 이미지가 없습니다.</div>
-      {% endif %}
-
-      <form action="{% url 'bview' board.bno %}" method="post" enctype="multipart/form-data" style="margin-top: 10px;">
-        {% csrf_token %}
-        <input type="file" name="bfile" accept="image/*" />
-        <button type="submit">이미지 등록 및 분석</button>
-      </form>
-
-      <!-- 첨부파일 밑 분석결과 출력 칸 -->
-      <div id="bview-analysis-area">
-        {% if ai_error %}
-          <div class="error-box">{{ ai_error }}</div>
-        {% elif ai_result %}
-          <div class="analysis-box">
-            <strong>[AI 이미지 분석결과]</strong><br />
-            {{ ai_result }}
-          </div>
+    <div id="viewImageBox">
+        {% if board.bfile %}
+            <img id="viewImage" src="{{ board.bfile.url }}" alt="첨부 이미지" style="max-width: 300px;">
         {% endif %}
-      </div>
     </div>
-  {% else %}
-    <div class="row">해당 게시글이 없습니다.</div>
-  {% endif %}
 
-  <div class="row">
-    <a href="{% url 'blist' %}">목록</a>
-    <a href="{% url 'bwrite' %}">글쓰기</a>
-  </div>
-</body>
-</html>
+    <form id="viewForm" method="post" enctype="multipart/form-data" style="margin-top: 12px;">
+        {% csrf_token %}
+        <input type="file" name="bfile" id="viewFileInput" accept="image/*">
+        <button type="submit" id="viewSubmitBtn">이미지 분석 실행</button>
+    </form>
+
+    <div id="viewStatus" style="margin-top: 12px; color: #444;"></div>
+    <div id="viewError" style="margin-top: 8px; color: #c00;"></div>
+    <pre id="viewResult" style="margin-top: 8px; white-space: pre-wrap;">{{ ai_result }}</pre>
+
+    <script>
+    const viewForm = document.getElementById('viewForm');
+    const viewSubmitBtn = document.getElementById('viewSubmitBtn');
+    const viewStatus = document.getElementById('viewStatus');
+    const viewError = document.getElementById('viewError');
+    const viewResult = document.getElementById('viewResult');
+    const viewImageBox = document.getElementById('viewImageBox');
+
+    viewForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        viewError.textContent = '';
+        viewStatus.textContent = '이미지 분석 중입니다...';
+        viewSubmitBtn.disabled = true;
+
+        try {
+            const formData = new FormData(viewForm);
+            const requestUrl = window.location.pathname + window.location.search;
+            const response = await fetch(requestUrl, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.ok) {
+                viewError.textContent = data.error || '처리 중 오류가 발생했습니다.';
+                viewStatus.textContent = '';
+                return;
+            }
+
+            if (data.bfile_url) {
+                viewImageBox.innerHTML = `<img id="viewImage" src="${data.bfile_url}" alt="첨부 이미지" style="max-width: 300px;">`;
+            }
+
+            if (data.ai_error) {
+                viewError.textContent = data.ai_error;
+            } else {
+                viewResult.textContent = data.ai_result || '';
+            }
+            viewStatus.textContent = '분석 완료';
+        } catch (err) {
+            viewError.textContent = '요청 처리 중 오류가 발생했습니다: ' + err.message;
+            viewStatus.textContent = '';
+        } finally {
+            viewSubmitBtn.disabled = false;
+        }
+    });
+    </script>
+{% endif %}
