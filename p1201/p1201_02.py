@@ -20,7 +20,7 @@ def create_turn(user_input, previous_id:str | None):
         'model':'gpt-5.6-sol',
         'instructions': assistant_instructions,
         'input': user_input,
-        'max_output_token':600
+        'max_output_tokens':600
     }
 
     if previous_id is not None:
@@ -54,7 +54,7 @@ for event in first_response:
         pieces.append(event.delta)
         print(event.delta, end='',flush=True)
 
-    elif event.type == 'resopnse.completed':
+    elif event.type == 'response.completed':
         completed_response = event.response
 
 print()
@@ -79,5 +79,5 @@ all_txt = ''.join(pieces)
 print('전체 글자수 : ',len(all_txt))
 print('첫번째 id : ',completed_response.id)
 print('두번째 id : ',completed_response2.id)
-print('첫번째 응답까지 걸린 시간 : ',first_delta_at-started_time)
-print('실행시간 : ',finished_time-started_time)
+print('첫번째 응답까지 걸린 시간 : ',first_delta_at-started_at)
+print('실행시간 : ',finished_time-started_at)
