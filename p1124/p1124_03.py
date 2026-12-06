@@ -1,3 +1,5 @@
+# gpt를 통해 여행계획을 작성할 것
+
 import os
 from pathlib import Path
 from dotenv import load_dotenv

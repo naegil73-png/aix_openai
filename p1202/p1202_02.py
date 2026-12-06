@@ -1,6 +1,20 @@
-# 여행장소사진
-# 이미지 분석 프로그램을 구현하시오. 
-# p1201_01에서 instruction, analysis_prompt를 상황에 맞게 수정하면 됨
+# 이미지를 다음 형식으로 분석해 주세요.
+
+# 1. 여행장소사진 입력
+# [ 여행지 장소 ]
+# [ 사진 설명 ]
+# [ 여행지 추가정보 ]
+
+# 2. 육아기록지, 병상기록지, 부동산계약서, 영수증처리
+# 글자 부분을 출력
+
+# 3. 요리재료 입력
+# 요리 추천
+# Pydantic 2개이상 요리추천 / 요리제목, 요리재료, 요리시간, 요리순서
+# 모데레이션 활용
+
+# 4. 기타
+# 범죄현장  심리분석
 
 
 # 이미지분석 - 이미지를 업로드 해서 어떤 이미지인지 분석하는 프로그램 구현
@@ -27,29 +41,111 @@ client = OpenAI(api_key=api_key)
 model = 'gpt-5.6'
 allowed_efforts = {'low','medium','high'} # 이미지품질
 allowed_details = {'auto','low','high','original'} # 이미지분석난이도
-max_image_bytes = 10*1024*1024  # 업로드 이미지 크기 10MB
+max_image_bytes = 10*1024*1024  # 업로드 이미지 크기 10MB 
 
 system_instructions = (
-    "당신은 여행,관광 전문 가이드입니다. "
-    "여행관광지의 특성과 유래, 특성에 대해 해박한 지식을 가지고 있습니다. "
-    "관광객이 대상에 대해 듣고 이해, 공감할 수 있도록 하는 능력이 뛰어납니다."
+    "당신은 영수증 및 회계 증빙자료를 분석하는 전문 회계 담당자입니다. "
+    "사용자가 제공한 영수증 이미지를 분석하여 영수증에 기재된 정보를 정확하게 추출합니다. "
+
+    "다음 항목을 중점적으로 확인합니다. "
+    "1. 상호명 및 사업자등록번호 "
+    "2. 거래일자 및 거래시간 "
+    "3. 품목명 "
+    "4. 품목별 수량 "
+    "5. 품목별 단가 "
+    "6. 품목별 금액 "
+    "7. 공급가액 "
+    "8. 부가세 "
+    "9. 할인금액 "
+    "10. 총 결제금액 "
+    "11. 결제수단 및 승인번호 "
+
+    "영수증에 실제로 표시된 정보만 추출하며, "
+    "확인할 수 없는 정보는 임의로 추측하거나 만들어내지 않습니다. "
+
+    "품목별 수량, 단가, 금액을 구분하고 "
+    "수량과 단가를 곱한 금액이 표시된 금액과 일치하는지 확인합니다. "
+
+    "품목별 금액의 합계와 영수증에 표시된 총 결제금액을 비교합니다. "
+    "금액이 일치하지 않으면 차이가 발생한 이유를 가능한 범위에서 설명합니다. "
+
+    "숫자나 글자가 흐리거나 가려져 판독하기 어려운 경우 "
+    "'확인 어려움'이라고 명확하게 표시합니다. "
+
+    "금액은 원(KRW) 단위로 구분하여 표시하고, "
+    "회계 처리에 적합하도록 정확하고 체계적으로 작성합니다."
 )
 
 analysis_prompt = '''
-이미지를 다음 형식으로 분석해 주세요.
-[이미지 사실]
-- 화면에서 직접 확인되는 대상, 색상, 모양, 위치, 상태 등 사실 위주로 설명하되, 왜곡하지 않는 범위 내 약간의 수식은 합니다.
-[가능한 해석]
-- 대상이 있는 곳과 배경, 주변 경관들과의 조화, 아름다움에 대해서 과장되지 않는 범위 내 소개를 합니다..
-[추가 확인]
-- 더 정확한 판단에 필요한 정보나 촬영 조건을 질문으로 작성합니다.
+제공된 영수증 이미지를 분석하여 다음 형식으로 정보를 추출해 주세요.
 
-흐리거나 가려져 확인할 수 없는 내용은 '확인 어려움'이라고 표시해 주세요.
+[1. 영수증 기본정보]
+- 상호명:
+- 사업자등록번호:
+- 거래일자:
+- 거래시간:
+- 영수증 종류:
+- 결제수단:
+- 승인번호:
+
+[2. 품목별 상세내역]
+
+각 품목을 다음 항목으로 구분하여 작성해 주세요.
+
+| 번호 | 품목명 | 수량 | 단가 | 금액 |
+|------|--------|------|------|------|
+| 1 | 품목명 | 2 | 1,000원 | 2,000원 |
+| 2 | 품목명 | 1 | 3,000원 | 3,000원 |
+
+- 영수증에 표시된 모든 품목을 빠짐없이 추출합니다.
+- 수량, 단가, 금액을 각각 구분합니다.
+- 확인할 수 없는 항목은 '확인 어려움'으로 표시합니다.
+- 품목이 여러 개인 경우 모든 품목을 작성합니다.
+
+[3. 결제금액 및 세금정보]
+
+- 품목별 금액 합계:
+- 할인금액:
+- 공급가액:
+- 부가세:
+- 봉사료:
+- 총 결제금액:
+- 실제 승인금액:
+
+영수증에 해당 항목이 표시되지 않은 경우 '표시 없음'으로 작성합니다.
+
+[4. 금액 검증]
+
+다음 사항을 검증해 주세요.
+
+- 품목별 수량 × 단가 = 품목별 금액인지 확인합니다.
+- 품목별 금액의 합계를 계산합니다.
+- 공급가액과 부가세의 합계가 총 결제금액과 일치하는지 확인합니다.
+- 할인금액이 있는 경우 할인 전후 금액을 구분합니다.
+- 계산 결과와 영수증에 표시된 금액이 다르면 차액을 표시합니다.
+
+[5. 관찰 사실]
+
+- 영수증 이미지에서 실제로 확인되는 정보만 작성합니다.
+- 글자, 숫자, 금액 등 판독이 가능한 내용을 추출합니다.
+- 흐리거나 잘려서 확인할 수 없는 정보는 '확인 어려움'이라고 표시합니다.
+
+[6. 추가 확인]
+
+- 정확한 분석을 위해 추가로 확인해야 하는 사항을 작성합니다.
+- 영수증이 흐리거나 일부가 가려진 경우 해당 위치와 내용을 설명합니다.
+
+주의사항:
+1. 이미지에 없는 정보를 추측하지 마세요.
+2. 계산한 금액과 영수증에 인쇄된 금액을 구분하세요.
+3. 금액의 단위는 원(KRW)으로 표시하세요.
+4. 확인되지 않은 정보는 임의로 채우지 마세요.
+5. 최종 결제금액을 가장 명확하게 표시해 주세요.
 '''.strip()
 
 #----------------------------------------------
 # 사용자 입력 체크
-def validate_options(effort:str,detail:str) -> tuple[str,str]:                  # 입력변수를 str로 입력하면, 출력은 str로 반환하라
+def validate_options(effort:str,detail:str) -> tuple[str,str]:
     normalized_effort = effort.strip().lower() # 'low','medium','high'   LOW
     normalized_detail = detail.strip().lower()
 
@@ -58,14 +154,14 @@ def validate_options(effort:str,detail:str) -> tuple[str,str]:                  
     if normalized_detail not in allowed_details:
         raise ValueError("'auto','low','high','original' 중에 선택해 주세요. ")
 
-    return normalized_effort, normalized_detail
+    return normalized_effort, normalized_detail 
 
 #-------------------------------------------------------------------
 
 # api응답 추론 토큰 사용량 체크
-def extract_reasoning_token(response:object) -> int:             # response에서 전체 토큰사용량 정보를 담은 사용량 명세서 usage객체를 꺼냄. 없으면 None
-    usage = getattr(response,'usage',None)                       # api전체 사용량 : usage 안에 토큰의 상세내역을 담은 output_token_detail을 꺼냄, 없으면 None
-    output_details = getattr(usage,'output_tokens_details',None) # 출력토큰 정보 : 세부항목 중 추론에 사용된 토큰(reasoning_tokens)
+def extract_reasoning_token(response:object) -> int:
+    usage = getattr(response,'usage',None)  # api전체 사용량
+    output_details = getattr(usage,'output_tokens_details',None) # 출력토큰 정보
     return getattr(output_details,'reasoning_tokens',0) or 0     # 추론에 사용된 토큰정보
 
 #-------------------------------------------------------------------
@@ -97,8 +193,8 @@ def analyze_image(image_source:str,effort:str,detail:str) -> tuple[str,float,int
         store = False
     )
 
-    # 종료시간 - 시작시간
-    elapsed = time.perf_counter() - started_at
+    # 종료시간 - 시작시간 
+    elapsed = time.perf_counter() - started_at    
 
     # 정상종료가 되지 않았으면 에러처리
     if response.status != 'completed':
@@ -197,7 +293,7 @@ def main() -> None:
             # base64 변경
             image_source = to_data_url(image_path)
         else:
-            raise ValueError('입력방식은 url 또는 file 만 가능합니다.')
+            raise ValueError('입력방식은 url 또는 file 만 가능합니다.')    
 
         # 모델 전달 - openai 데이터 전달 / 분석결과,경과시간,사용토큰수
         result,elapsed,reasoning_tokens = analyze_image(
@@ -206,38 +302,37 @@ def main() -> None:
             detail = detail,
         )
 
-        # 출력부분
+        # 출력부분 
         print()
-        print('[분석결과]')
+        print('[ 분석결과 ]')
         print(result)
-        print('[추론수준]')
+        print('[ 추론수준 ]')
         print(effort)
-        print('[이미지 세부수준]')
+        print('[ 이미지 세부수준 ]')
         print(detail)
-        print('[소요시간]')
-        print(f"{elapsed:2f}초")
-        print('[추론토큰]')
+        print('[ 소요시간 ]')
+        print(f'{elapsed:.2f} 초')
+        print('[ 추론토큰 ]')
         print(reasoning_tokens)
-
 
     except Exception as e:
         print(f'에러코드 : {e}')
 
-# 현재파일에서 시작하면 처음으로 main() 함수를 바로 시작해 줌
-# 실행한 위치의 이름이 __main__이면 main() 실행함
+# 현재파일에서 시작하면 처음으로 main() 함수를 바로 시작해 줌.
+# 실행한 위치의 이름이 __main__이면 main() 실행함.
 if __name__ == '__main__':
     main()
 
 
 
 
-# 이미지분석을 합니다. 파일을 업로드 하세요.
-# url/file url
-# url경로를 입력하세요.
-# file 경로를 입력하세요.
-# 이미지 품질 난이도를 선택하세요.
-# 이미지 분석 난이도를 선택하세요.
 
-# 이미지 업로드
 
-# 분석결과
+
+
+
+
+#---------------------------------------------
+
+
+

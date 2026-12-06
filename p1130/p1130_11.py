@@ -1,4 +1,5 @@
-# 멀티턴
+# 멀티턴 : 요리재료를 2개 이상 입력해서 레시피를 받고, 추가 및 변경할 재료를 입력하는 코드
+
 import os
 import time
 from pathlib import Path
@@ -39,13 +40,33 @@ def create_turn(user_input:str,previous_id:str|None):
     if previous_id is not None:
         request_options['previous_response_id'] = previous_id
 
+    response = None
+
     # 모델생성후 요청
     try:
         response = client.responses.create(**request_options)
     except Exception as e:
         print('에러코드 : ',e)
+        raise
 
-    if not response.output_text.strip():
+    if response is None or not(response.output_text or '').strip():
         raise RuntimeError('응답이 없습니다.')
 
     return response
+
+if ingredients:
+    try:
+        while True:
+            response = create_turn(ingredients, completed_response.id \
+                                   if completed_response is not None else None,)
+            completed_response = response
+            print()
+            print(response.output_text.strip())
+
+            ingredients = input('추가 및 변경 재료를 입력하세요:  (종료 : q)')
+            if not ingredients or ingredients.lower() == 'q':
+                break
+
+    except Exception as e:
+        print('오류 발생',e)
+else: print('재료를 입력해 주세요.')

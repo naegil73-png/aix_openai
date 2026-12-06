@@ -31,7 +31,7 @@ cols = [
 rows = [tuple(x) for x in df[cols].itertuples(index=False, name=None)]
 
 conn = oracledb.connect(
-    user="ora_user", password="1111", dsn="localhost:1521/xe"
+    user="ora_user", password="1111", dsn="localhost:1521/XEPDB1"
 )
 cur = conn.cursor()
 

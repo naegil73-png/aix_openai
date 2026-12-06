@@ -48,7 +48,7 @@ print(os.getenv('ora_id'))
 
 # 오라클 db접속
 # conn = oracledb.connect(user='ora_user',password='1111',\
-#                         dsn='localhost:1521/XE')
+#                         dsn='localhost:1521/XEPDB1')
 
 conn = oracledb.connect('ora_conn') # 간단히 이렇게 작성해도 됨
 

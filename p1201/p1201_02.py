@@ -20,7 +20,7 @@ def create_turn(user_input, previous_id:str | None):
         'model':'gpt-5.6-sol',
         'instructions': assistant_instructions,
         'input': user_input,
-        'max_output_tokens':600
+        'max_output_tokens':2000
     }
 
     if previous_id is not None:
@@ -34,7 +34,7 @@ def create_turn(user_input, previous_id:str | None):
 
     return response
 
-ingredient = input('재료를 입력하세요(예:양파, 당근): ')
+course = input('여행지를 입력하세요: ')
 
 started_at = time.perf_counter()
 first_delta_at = None
@@ -42,7 +42,7 @@ pieces = []
 
 completed_response = None
 
-first_response = create_turn(ingredient, previous_id=None)
+first_response = create_turn(course, previous_id=None)
 
 print()
 

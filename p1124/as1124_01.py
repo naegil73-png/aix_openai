@@ -3,5 +3,5 @@
 import os
 from dotenv import load_dotenv
 
-load_dotenv
-print('naver id:',os.getenv('naver_id'))
+load_dotenv()
+print('naver_id',os.getenv('naver_id'))
