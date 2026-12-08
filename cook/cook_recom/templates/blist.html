@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>AI음식 레시피 추천</h1>
+    <table>
+        <thead>
+        <tr>
+            <td>번호</td>
+            <td>제목</td>
+            <td>내용</td>
+            <td>파일</td>
+            <td>날짜</td>
+        </tr>
+        </thead>
+        <tbody>
+        {% for board in blist %}
+        <tr>
+            <td>{{cook_recom.bno}}</td>
+            <td>{{cook_recom.btitle}}</td>
+            <td>{{cook_recom.bcontent}}</td>
+            <td>{{cook_recom.bfile}}</td>
+            <td>{{cook_recom.bdate|date:'y-m-d'}}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    </table>>
+</body>
+</html>

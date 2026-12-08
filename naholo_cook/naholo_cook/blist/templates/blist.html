@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>추천 레시피 게시판 (blist)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <div class="max-w-5xl mx-auto px-4 py-10">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">추천 레시피 게시판</h1>
+        <p class="text-sm text-slate-500 mt-1">저장된 Board 레시피 목록입니다.</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-600">
+            <th class="py-3.5 px-4 w-16 text-center">번호</th>
+            <th class="py-3.5 px-4 w-24 text-center">이미지</th>
+            <th class="py-3.5 px-4">제목</th>
+            <th class="py-3.5 px-4">재료</th>
+            <th class="py-3.5 px-4">내용</th>
+            <th class="py-3.5 px-4 w-28 text-center">조리시간</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-sm">
+          {% for b in boards %}
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3.5 px-4 text-center text-slate-500">{{ b.bno|default:b.pk }}</td>
+            <td class="py-3.5 px-4 text-center">
+              {% if b.image %}
+                {% if b.image.url %}
+                  <img src="{{ b.image.url }}" alt="{{ b.title }}" class="w-12 h-12 object-cover rounded-lg mx-auto" />
+                {% else %}
+                  <img src="{{ b.image }}" alt="{{ b.title }}" class="w-12 h-12 object-cover rounded-lg mx-auto" />
+                {% endif %}
+              {% else %}
+                <span class="text-xs text-slate-400">없음</span>
+              {% endif %}
+            </td>
+            <td class="py-3.5 px-4 font-bold text-slate-900">{{ b.title }}</td>
+            <td class="py-3.5 px-4 text-slate-600">{{ b.ingredient }}</td>
+            <td class="py-3.5 px-4 text-slate-700 whitespace-pre-line">{{ b.content }}</td>
+            <td class="py-3.5 px-4 text-center text-slate-600">{{ b.cooking_time }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="py-12 text-center text-slate-400">
+              저장된 레시피가 아직 없습니다.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
